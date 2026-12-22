@@ -286,37 +286,8 @@ const SearchPage = () => {
 
       const data = response.data.data || [];
       
-      if (data.length === 0) {
-        // Extreme client-side fallback if server fails to provide even fallback data
-        setResults([
-          {
-            productId: `cfb_1`,
-            productName: `[특별추천] ${q} 인기 순위 1위 상품`,
-            productPrice: 48900,
-            productImage: "https://picsum.photos/seed/shop1/400/400",
-            productUrl: "https://www.coupang.com",
-            isMock: true
-          },
-          {
-            productId: `cfb_2`,
-            productName: `[가성비] ${q} 실속형 베스트 모델`,
-            productPrice: 29500,
-            productImage: "https://picsum.photos/seed/shop2/400/400",
-            productUrl: "https://www.coupang.com",
-            isMock: true
-          },
-          {
-            productId: `cfb_3`,
-            productName: `[인기상품] ${q} 프리미엄 패키지`,
-            productPrice: 89000,
-            productImage: "https://picsum.photos/seed/shop3/400/400",
-            productUrl: "https://www.coupang.com",
-            isMock: true
-          }
-        ]);
-      } else {
-        setResults(data);
-      }
+      setResults(data);
+      if (data.length === 0) setError('검색 결과가 없습니다. 다른 키워드로 검색해 보세요.');
 
       if (response.data.debug_info) {
         setDebugInfo(response.data.debug_info);
@@ -527,43 +498,7 @@ const SearchPage = () => {
                 </div>
               </div>
               
-              {results.length > 0 && results.some(r => r.isMock || (typeof r.productId === 'string' && (r.productId.startsWith('fb_') || r.productId.startsWith('cfb_')))) && (
-                <div className="mt-12 pt-8 border-t border-dashed border-gray-100">
-                  <details className="group">
-                    <summary className="text-[11px] text-gray-400 cursor-pointer hover:text-gray-600 flex items-center justify-center gap-1 list-none">
-                      <Settings size={10} className="group-open:rotate-90 transition-transform" />
-                      개발자 디버그 정보 (Netlify 배포 시 확인용)
-                    </summary>
-                    <div className="mt-4 p-4 bg-gray-50 rounded-2xl text-[10px] text-gray-500 font-mono overflow-auto max-h-[300px] border border-gray-100 italic">
-                      <div className="font-bold text-gray-700 mb-2 border-b border-gray-200 pb-1 flex justify-between not-italic">
-                        <span>API Debug Status</span>
-                        <span className="text-red-500 uppercase">Warning: Fallback Active</span>
-                      </div>
-                      <div className="space-y-2">
-                        <p>• Endpoint: {window.location.origin}{isAli ? '/api/ali/search' : '/api/coupang/search'}</p>
-                        <p>• Fallback Type: {results.some(r => r.productId?.startsWith('cf_') || r.productId?.startsWith('ali_')) ? 'Client-side' : 'Server-side'}</p>
-                        {debugInfo ? (
-                          <div>
-                            <p className="font-bold mt-2 text-gray-700 not-italic">Server Response Log:</p>
-                            <pre className="mt-1 whitespace-pre-wrap bg-white p-2 rounded border border-gray-100">{JSON.stringify(debugInfo, null, 2)}</pre>
-                          </div>
-                        ) : (
-                          <div className="p-3 bg-red-50 border border-red-100 rounded-xl mt-2 text-red-600 not-italic">
-                             <p className="font-bold mb-1">⚠️ 백엔드 서버(Node.js) 미응답</p>
-                             <p className="leading-relaxed">
-                               현재 Netlify로 배포하신 것으로 보입니다. Netlify는 정적 사이트 호스팅이므로 `server.ts`와 같은 Express 서버가 자동으로 실행되지 않습니다. 
-                               <br /><br />
-                               이 기능을 정상 작동시키려면:
-                               <br />1. AI Studio의 **'Share'** 기능을 통해 제공되는 Cloud Run URL을 그대로 사용하시거나,
-                               <br />2. Netlify Functions를 별도로 설정하셔야 합니다.
-                             </p>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </details>
-                </div>
-              )}
+
               
               <div className="mt-12 p-8 bg-blue-50 rounded-3xl text-center">
                 <p className="text-blue-800 font-medium mb-2">실시간 최저가 정보는 매 순간 변동될 수 있습니다.</p>
@@ -1061,7 +996,7 @@ const getSiteId = () => {
     detectedId = envSiteId;
   } else if (siteParam === 'vitamin' || siteParam === '1688' || siteParam === 'ali') {
     detectedId = siteParam;
-  } else if (hostname.includes('ali') || hostname.includes('알리') || hostname.includes('aliexpress') || hostname.includes('xn--om2b25i')) {
+  } else if (hostname.includes('ali') || hostname.includes('알리') || hostname.includes('aliexpress') || hostname.includes('xn--oy2bp6s')) {
     detectedId = 'ali';
   } else if (hostname.includes('vitamin') || hostname.includes('비타민') || hostname.includes('xn--v42b10i')) {
     detectedId = 'vitamin';
