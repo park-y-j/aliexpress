@@ -23,7 +23,7 @@ router.get("/ping", (req, res) => res.send("pong"));
 const getReferer = (reqReferer: string | undefined, host: string) => {
   if (reqReferer && reqReferer.includes("localhost")) return "https://1688mall.kr";
   if (host.includes("xn--3r5bng313aa") || host.includes("일육팔팔")) return "https://xn--3r5bng313aa.com";
-  if (host.includes("xn--om2b25i") || host.includes("알리")) return "https://xn--om2b25i.com";
+  if (host.includes("xn--oy2bp6s") || host.includes("알리")) return "https://xn--oy2bp6s.com";
   return reqReferer || "https://1688mall.kr";
 };
 
@@ -53,7 +53,6 @@ router.get("/coupang/search", async (req, res) => {
   if (!accessKey || !secretKey) {
     return res.json({
       data: [], 
-      debug_info: { ...debug, status: "Keys Missing" },
       is_fallback: true
     });
   }
@@ -133,77 +132,65 @@ router.get("/coupang/search", async (req, res) => {
     }
   }
 
-  // fallback
-  res.json({
-    data: [
-      {
-        productId: `fb_1`,
-        productName: `[특별추천] ${keyword} 인기 순위 1위 상품`,
-        productPrice: 48900,
-        productImage: "https://picsum.photos/seed/p1/400/400",
-        productUrl: "https://www.coupang.com",
-        isMock: true
-      },
-      {
-        productId: `fb_2`,
-        productName: `[가성비] ${keyword} 실속형 베스트 모델`,
-        productPrice: 29500,
-        productImage: "https://picsum.photos/seed/p2/400/400",
-        productUrl: "https://www.coupang.com",
-        isMock: true
-      },
-      {
-        productId: `fb_3`,
-        productName: `[인기상품] ${keyword} 프리미엄 패키지`,
-        productPrice: 89000,
-        productImage: "https://picsum.photos/seed/p3/400/400",
-        productUrl: "https://www.coupang.com",
-        isMock: true
-      }
-    ],
-    debug_info: {
-      ...debug,
-      last_error: allErrors,
-      status: "Direct API Failed"
-    },
-    is_fallback: true
-  });
+  res.json({ data: [], is_fallback: true, error: "Coupang API request failed" });
 });
 
-// AliExpress API Proxy (Mockup for now)
+// AliExpress Affiliate API Proxy (aliexpress.affiliate.product.query)
 router.get("/ali/search", async (req, res) => {
   const { keyword } = req.query;
   if (!keyword) return res.status(400).json({ error: "Keyword is required" });
 
-  res.json({
-    data: [
-      {
-        productId: `ali_1`,
-        productName: `[알리익스프레스] ${keyword} 해외직구 베스트`,
-        productPrice: 12500,
-        productImage: "https://picsum.photos/seed/ali1/400/400",
-        productUrl: `https://s.click.aliexpress.com/e/_DDAfHlF?target_url=https://www.aliexpress.com/wholesale?SearchText=${encodeURIComponent(keyword as string)}`,
-        isAli: true
-      },
-      {
-        productId: `ali_2`,
-        productName: `[특가주문] ${keyword} 글로벌 히트 상품`,
-        productPrice: 8900,
-        productImage: "https://picsum.photos/seed/ali2/400/400",
-        productUrl: `https://s.click.aliexpress.com/e/_DDAfHlF?target_url=https://www.aliexpress.com/wholesale?SearchText=${encodeURIComponent(keyword as string)}`,
-        isAli: true
-      },
-      {
-        productId: `ali_3`,
-        productName: `[무료배송] ${keyword} 가성비 갑 아이템`,
-        productPrice: 24300,
-        productImage: "https://picsum.photos/seed/ali3/400/400",
-        productUrl: `https://s.click.aliexpress.com/e/_DDAfHlF?target_url=https://www.aliexpress.com/wholesale?SearchText=${encodeURIComponent(keyword as string)}`,
-        isAli: true
-      }
-    ],
-    is_ali: true
-  });
+  const appKey = (process.env.ALIEXPRESS_APP_KEY || "").trim();
+  const appSecret = (process.env.ALIEXPRESS_APP_SECRET || "").trim();
+  const trackingId = (process.env.ALIEXPRESS_TRACKING_ID || "").trim();
+
+  if (!appKey || !appSecret) {
+    return res.json({ data: [], is_ali: true, is_fallback: true, error: "AliExpress API keys are not configured" });
+  }
+
+  const params: Record<string, string> = {
+    method: "aliexpress.affiliate.product.query",
+    app_key: appKey,
+    sign_method: "sha256",
+    timestamp: String(Date.now()),
+    format: "json",
+    v: "2.0",
+    keywords: String(keyword),
+    page_no: "1",
+    page_size: "20",
+    target_currency: "KRW",
+    target_language: "KO",
+    ship_to_country: "KR",
+    fields: "product_id,product_title,product_main_image_url,target_sale_price,target_sale_price_currency,promotion_link,commission_rate,evaluate_rate,lastest_volume",
+  };
+  if (trackingId) params.tracking_id = trackingId;
+
+  const signBase = Object.keys(params).sort().map((k) => `${k}${params[k]}`).join("");
+  params.sign = crypto.createHmac("sha256", appSecret).update(signBase).digest("hex").toUpperCase();
+
+  try {
+    const response = await axios.post(
+      "https://api-sg.aliexpress.com/sync",
+      new URLSearchParams(params).toString(),
+      { headers: { "Content-Type": "application/x-www-form-urlencoded;charset=utf-8" }, timeout: 15000 }
+    );
+    const result = response.data?.aliexpress_affiliate_product_query_response?.resp_result?.result;
+    const products = result?.products?.product || [];
+    if (!Array.isArray(products) || products.length === 0) {
+      return res.json({ data: [], is_ali: true, error: response.data?.error_response?.msg || "No products returned" });
+    }
+    const data = products.map((p: any) => ({
+      productId: String(p.product_id || ""),
+      productName: p.product_title || "상품 정보 없음",
+      productPrice: Math.round(parseFloat(p.target_sale_price || "0")) || 0,
+      productImage: p.product_main_image_url || "",
+      productUrl: p.promotion_link || "https://ko.aliexpress.com",
+      isAli: true,
+    }));
+    return res.json({ data, is_ali: true });
+  } catch (error: any) {
+    return res.json({ data: [], is_ali: true, is_fallback: true, error: "AliExpress API request failed" });
+  }
 });
 
 // Image Proxy
