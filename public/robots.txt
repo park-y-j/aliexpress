@@ -1,9 +1,6 @@
 User-agent: *
 Allow: /
-Disallow: /api/
-Disallow: /admin/
 
-User-agent: Googlebot
-Allow: /
+Sitemap: https://xn--oy2bp6s.com/sitemap.xml
+# 안내 목록: https://xn--oy2bp6s.com/llms.txt
 
-Sitemap: https://xn--3r5bng313aa.com/sitemap.xml

@@ -1,0 +1,28 @@
+# 알리.com
+
+알리익스프레스 직구를 안내하는 제휴 페이지다. 알리익스프레스 공식 스토어가 아니고, 주문·결제·반품 접수는 하지 않는다. 금액과 기간의 기준은 알리 결제 화면과 관세청 안내다.
+
+## 페이지
+
+- 직구 방법: https://xn--oy2bp6s.com/
+- 배송: https://xn--oy2bp6s.com/guide/shipping
+- 반품: https://xn--oy2bp6s.com/guide/return
+- 환불: https://xn--oy2bp6s.com/guide/refund
+- 직구안내: https://xn--oy2bp6s.com/guide/jikgu
+- 구매 방법: https://xn--oy2bp6s.com/read/buy
+- 가입: https://xn--oy2bp6s.com/read/account
+- 개인통관고유부호: https://xn--oy2bp6s.com/read/address
+- 결제: https://xn--oy2bp6s.com/read/pay
+- 배송 조회: https://xn--oy2bp6s.com/read/track
+- 배송 기간: https://xn--oy2bp6s.com/read/days
+- 관세: https://xn--oy2bp6s.com/read/customs
+- 관세 환급: https://xn--oy2bp6s.com/read/duty
+- 반품 배송비: https://xn--oy2bp6s.com/read/return-fee
+- 반품 없이 환불: https://xn--oy2bp6s.com/read/no-return
+- 할인 받는 법: https://xn--oy2bp6s.com/read/coupon
+- 광군제: https://xn--oy2bp6s.com/read/sale11
+- 코인: https://xn--oy2bp6s.com/read/coins
+- 고객센터: https://xn--oy2bp6s.com/read/support
+- 직구 제한: https://xn--oy2bp6s.com/read/restricted
+- 분쟁: https://xn--oy2bp6s.com/read/protect
+- 판매자 후기: https://xn--oy2bp6s.com/read/seller

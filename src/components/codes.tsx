@@ -1,0 +1,198 @@
+import { useState } from "react";
+import { Check, Copy } from "lucide-react";
+import {
+  applySteps,
+  codesAreSample,
+  failNotes,
+  formatRange,
+  payDeals,
+  promoCodes,
+  statusLabel,
+  statusOf,
+  type CodeStatus,
+} from "@/lib/codes";
+
+type Filter = "open" | "all" | "expired";
+
+export function CodeBoard({ embedded = false }: { embedded?: boolean }) {
+  const [filter, setFilter] = useState<Filter>("open");
+  const [copied, setCopied] = useState<string | null>(null);
+
+  const rows = promoCodes
+    .map((item) => ({ ...item, status: statusOf(item.startsAt, item.endsAt) }))
+    .filter((item) => {
+      if (filter === "expired") return item.status === "expired";
+      if (filter === "open") return item.status !== "expired";
+      return true;
+    });
+
+  async function copyCode(id: string, code: string) {
+    try {
+      await navigator.clipboard.writeText(code);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = code;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+    setCopied(id);
+    window.setTimeout(() => setCopied((current) => (current === id ? null : current)), 1600);
+  }
+
+  return (
+    <section id={embedded ? undefined : "codes"} className={embedded ? "mt-8" : "mx-auto max-w-6xl scroll-mt-32 px-4 py-10"}>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold text-primary">할인코드 미리보기</p>
+          <h2 className="mt-1 text-3xl font-semibold">이번 세일 코드</h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+            코드, 최소 금액, 할인액, 기간, 어디에 쓰는지 한 줄로 보여 줍니다. 확인일 2026-12-30. 카드 할인과 할인코드는 다른 칸입니다. 적용됐는지는 결제 화면에서 다시 확인하세요.
+          </p>
+        </div>
+        <div className="flex gap-2" role="tablist" aria-label="코드 상태">
+          <FilterButton current={filter} value="open" onSelect={setFilter}>
+            사용 가능
+          </FilterButton>
+          <FilterButton current={filter} value="all" onSelect={setFilter}>
+            전체
+          </FilterButton>
+          <FilterButton current={filter} value="expired" onSelect={setFilter}>
+            만료
+          </FilterButton>
+        </div>
+      </div>
+
+      {codesAreSample ? (
+        <p className="mt-4 rounded-card border border-line bg-primary-soft px-4 py-3 text-sm leading-relaxed text-ink">
+          화면 예시입니다. PREVIEW, ENDED로 시작하는 코드와 금액은 실제 할인이 아닙니다. 실제 코드를 주시면 이 목록만 바꿉니다. 기간이 지나면 만료로 갈라집니다.
+        </p>
+      ) : null}
+
+      {rows.length === 0 ? (
+        <p className="mt-4 rounded-card border border-line bg-surface px-5 py-8 text-muted">
+          이 탭에는 코드가 없습니다.
+        </p>
+      ) : (
+        <ul className="mt-4 space-y-3">
+          {rows.map((item) => (
+            <li key={item.id} className="rounded-card border border-line bg-surface p-4 sm:p-5">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusBadge status={item.status} />
+                    <span className="text-xs text-muted">{item.scope}</span>
+                  </div>
+                  <p className="mt-2 text-lg font-semibold">
+                    {item.min} 구매 시 {item.off}
+                  </p>
+                  <p className="mt-1 text-sm text-muted">
+                    {item.event} · {formatRange(item.startsAt, item.endsAt)}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex h-12 min-w-36 items-center justify-center rounded-2xl bg-primary-soft px-4 font-semibold tracking-wide text-primary">
+                    {item.code}
+                  </span>
+                  <button
+                    type="button"
+                    className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary"
+                    onClick={() => copyCode(item.id, item.code)}
+                  >
+                    {copied === item.id ? <Check aria-hidden size={16} /> : <Copy aria-hidden size={16} />}
+                    {copied === item.id ? "복사됨" : "복사"}
+                  </button>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="sr-only" aria-live="polite">
+        {copied ? "코드를 복사했습니다." : ""}
+      </p>
+
+      <h3 className="mt-10 text-xl font-semibold">결제 할인</h3>
+      <p className="mt-1 text-sm text-muted">이건 코드가 아닙니다. 결제 수단을 고를 때, 조건이 맞으면 금액이 줄어듭니다.</p>
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+        {payDeals.map((deal) => {
+          const status = statusOf(deal.startsAt, deal.endsAt);
+          return (
+            <li key={deal.id} className="rounded-card border border-line bg-surface p-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="font-semibold">{deal.name}</p>
+                <StatusBadge status={status} />
+              </div>
+              <p className="mt-2 text-lg font-semibold">
+                {deal.min} · {deal.off}
+              </p>
+              <p className="mt-1 text-sm text-muted">
+                {deal.scope} · {formatRange(deal.startsAt, deal.endsAt)}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+
+      <h3 className="mt-10 text-xl font-semibold">적용 방법</h3>
+      <ol className="mt-3 grid gap-3 sm:grid-cols-3">
+        {applySteps.map((step, index) => (
+          <li key={step.title} className="rounded-card border border-line bg-surface p-4">
+            <p className="text-sm font-semibold text-primary">{index + 1}</p>
+            <p className="mt-1 font-semibold">{step.title}</p>
+            <p className="mt-1 text-sm leading-relaxed text-muted">{step.body}</p>
+          </li>
+        ))}
+      </ol>
+      <ul className="mt-3 flex flex-wrap gap-2">
+        {failNotes.map((note) => (
+          <li key={note} className="rounded-full border border-line bg-surface px-3 py-2 text-sm text-muted">
+            안 될 때 · {note}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-sm leading-relaxed text-muted">
+        제휴 활동으로 수수료를 받을 수 있습니다. 가격과 코드 적용 여부는 알리익스프레스 결제 화면이 기준입니다.
+      </p>
+    </section>
+  );
+}
+
+function FilterButton({
+  current,
+  value,
+  onSelect,
+  children,
+}: {
+  current: Filter;
+  value: Filter;
+  onSelect: (value: Filter) => void;
+  children: string;
+}) {
+  const active = current === value;
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      onClick={() => onSelect(value)}
+      className={
+        active
+          ? "h-11 rounded-full bg-primary px-4 text-sm font-medium text-on-primary"
+          : "h-11 rounded-full border border-line bg-surface px-4 text-sm"
+      }
+    >
+      {children}
+    </button>
+  );
+}
+
+function StatusBadge({ status }: { status: CodeStatus }) {
+  const label = statusLabel(status);
+  const className =
+    status === "active"
+      ? "rounded-full bg-primary px-3 py-1 text-xs font-semibold text-on-primary"
+      : "rounded-full bg-bg px-3 py-1 text-xs font-semibold text-muted";
+  return <span className={className}>{label}</span>;
+}

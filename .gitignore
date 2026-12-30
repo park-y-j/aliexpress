@@ -1,0 +1,14 @@
+node_modules
+.nitro
+.netlify
+.vercel
+dist
+.env
+.env.*
+.grok
+.project_id
+.node_modules.lock
+artifacts
+attachments
+screenshots
+*.log
