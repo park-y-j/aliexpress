@@ -3,6 +3,7 @@ import { Shell } from "@/components/shell";
 import { articleFaqLd, findArticle, guideBySlug, linkedArticles } from "@/lib/articles";
 import type { GuideSlug } from "@/lib/content";
 import { canonical } from "@/lib/seo";
+import { ALI_HELP } from "@/lib/affiliate";
 import { SourceNote } from "@/components/sources";
 
 export const Route = createFileRoute("/read/$slug")({
@@ -63,6 +64,16 @@ function ArticlePage() {
           <span className="text-ink">{article.title}</span>
         </nav>
         <h1 className="mt-4 text-4xl font-semibold leading-tight">{article.title}</h1>
+        {article.slug === "support" ? (
+          <a
+            href={ALI_HELP}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-3 inline-flex text-sm font-semibold text-primary underline"
+          >
+            고객센터 바로가기
+          </a>
+        ) : null}
         <p className="mt-4 text-lg leading-relaxed text-muted">{article.description}</p>
         <p className="mt-3 text-sm text-muted">기준일 {article.updated}. 알리 화면과 관세 안내는 이 날짜 이후에도 바뀔 수 있습니다.</p>
         <SourceNote />
@@ -70,7 +81,14 @@ function ArticlePage() {
         <div className="mt-8 space-y-8">
           {article.sections.map((section) => (
             <section key={section.heading}>
-              <h2 className="text-2xl font-semibold">{section.heading}</h2>
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="text-2xl font-semibold">{section.heading}</h2>
+                {article.slug === "support" && section.heading === "어디가 고객센터인가" ? (
+                  <a href={ALI_HELP} target="_blank" rel="noreferrer" className="shrink-0 pt-1 text-sm font-semibold text-primary underline">
+                    고객센터 바로가기
+                  </a>
+                ) : null}
+              </div>
               <p className="mt-3 leading-relaxed">{section.answer}</p>
               {section.points ? (
                 <ul className="mt-3 space-y-2 rounded-card border border-line bg-surface p-5">

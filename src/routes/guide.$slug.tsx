@@ -1,9 +1,11 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { Shell } from "@/components/shell";
 import { ProductBoard } from "@/components/products";
 import { CodeBoard } from "@/components/codes";
 import { findGuide, listedGuides, type Block, type GuideSlug } from "@/lib/content";
 import { articlesForGuide } from "@/lib/articles";
+import { AFFILIATE_STORAGE_KEY, ALI_HOME, withAffiliate } from "@/lib/affiliate";
 import { canonical, guideDocumentTitle, jsonLdScript, SITE_ORIGIN } from "@/lib/seo";
 import { SourceNote } from "@/components/sources";
 import type { Guide } from "@/lib/content";
@@ -61,6 +63,7 @@ export const Route = createFileRoute("/guide/$slug")({
 function GuidePage() {
   const { slug } = Route.useParams();
   const guide = findGuide(slug);
+  const affiliate = useAffiliateCode();
 
   if (!guide) {
     return (
@@ -109,11 +112,12 @@ function GuidePage() {
           <p className="text-sm font-semibold text-primary">알리익스프레스 · {guide.nav}</p>
           <h1 className="mt-2 text-4xl font-semibold">{guide.title}</h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{guide.lead}</p>
+          {guide.slug === "jikgu" ? <AffiliateBox code={affiliate.code} onSave={affiliate.save} /> : null}
           <SourceNote />
           {guide.slug === "discount" ? <CodeBoard embedded /> : null}
           <div className="mt-8 space-y-6">
             {guide.blocks.map((block, index) => (
-              <BlockView key={index} block={block} official={officialLink(guide.slug)} />
+              <BlockView key={index} block={block} official={officialLink(guide.slug, affiliate.code)} />
             ))}
           </div>
           <RelatedArticles slug={guide.slug} />
@@ -152,9 +156,61 @@ function RelatedArticles({ slug }: { slug: GuideSlug }) {
 
 const ORDER_PAGE = "https://ko.aliexpress.com/p/order/index.html";
 
-function officialLink(slug: GuideSlug) {
+function useAffiliateCode() {
+  const [code, setCode] = useState("");
+  useEffect(() => {
+    setCode(localStorage.getItem(AFFILIATE_STORAGE_KEY) ?? "");
+  }, []);
+  function save(next: string) {
+    const value = next.trim();
+    setCode(value);
+    if (value) localStorage.setItem(AFFILIATE_STORAGE_KEY, value);
+    else localStorage.removeItem(AFFILIATE_STORAGE_KEY);
+  }
+  return { code, save };
+}
+
+function AffiliateBox({ code, onSave }: { code: string; onSave: (value: string) => void }) {
+  const [draft, setDraft] = useState(code);
+  useEffect(() => {
+    setDraft(code);
+  }, [code]);
+  const href = withAffiliate(code);
+  return (
+    <form
+      className="mt-5 rounded-card border border-line bg-surface p-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSave(draft);
+      }}
+    >
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="min-w-48 flex-1 text-sm font-semibold">
+          제휴 코드
+          <input
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            placeholder="코드 또는 제휴 링크"
+            className="mt-1 h-12 w-full rounded-2xl border border-line bg-bg px-3 font-normal"
+            autoComplete="off"
+          />
+        </label>
+        <button type="submit" className="h-12 rounded-2xl bg-primary px-4 font-semibold text-on-primary">
+          적용
+        </button>
+        <a href={href} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center text-sm font-semibold text-primary underline">
+          공식 홈 바로가기
+        </a>
+      </div>
+      <p className="mt-2 text-sm text-muted">비우면 {ALI_HOME} 으로 이동합니다. 코드는 이 브라우저에 저장됩니다.</p>
+    </form>
+  );
+}
+
+function officialLink(slug: GuideSlug, code = "") {
   if (slug === "return") return { label: "반품 바로가기", href: ORDER_PAGE };
   if (slug === "refund") return { label: "환불 바로가기", href: ORDER_PAGE };
+  if (slug === "jikgu") return { label: "공식 홈 바로가기", href: withAffiliate(code) };
   return null;
 }
 
