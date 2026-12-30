@@ -56,7 +56,7 @@ export function HeroProducts() {
         {current.items.map((item) => (
           <li key={item.id}>
             <a href={item.href} target="_blank" rel="sponsored noreferrer" className="block">
-              <img src={item.image} alt="" className="aspect-square w-full rounded-xl object-cover" />
+              <img src={item.image} alt="" width={640} height={640} decoding="async" className="aspect-square w-full rounded-xl object-cover" />
               <p className="mt-1 line-clamp-2 text-xs font-medium">{item.name}</p>
               <p className="text-xs font-semibold text-primary">{item.price}</p>
               <p className="text-[11px] text-muted">{item.orders ? ordersLabel(item.orders) : "판매량 확인"}</p>
@@ -91,7 +91,7 @@ export function ProductShelf({
         {items.map((item) => (
           <li key={item.id} className="overflow-hidden rounded-card border border-line bg-surface">
             <a href={item.href} target="_blank" rel="sponsored noreferrer" className="block">
-              <img src={item.image} alt="" className="aspect-square w-full object-cover" />
+              <img src={item.image} alt="" width={640} height={640} loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
               <div className="p-3">
                 <p className="line-clamp-2 text-sm font-semibold">{item.name}</p>
                 <p className="mt-1 text-xs text-muted">{item.note}</p>
@@ -118,7 +118,7 @@ export function ProductBoard({ heading }: { heading: string }) {
         {items.map((item) => (
           <li key={item.id} className="rounded-card border border-line bg-surface p-3">
             <a href={item.href} target="_blank" rel="sponsored noreferrer" className="block">
-              <img src={item.image} alt="" className="aspect-square w-full rounded-xl object-cover" />
+              <img src={item.image} alt="" width={640} height={640} loading="lazy" decoding="async" className="aspect-square w-full rounded-xl object-cover" />
               <p className="mt-2 text-xs text-muted">{item.category}</p>
               <p className="text-sm font-semibold">{item.name}</p>
               <p className="text-sm text-primary">{item.price}</p>
