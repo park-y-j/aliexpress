@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowRight, ChevronDown, RefreshCw, Tag, Truck } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { Shell } from "@/components/shell";
 import { HeroProducts, ProductShelf } from "@/components/products";
 import { CodeBoard } from "@/components/codes";
@@ -59,26 +59,6 @@ function Home() {
           <p className="mt-3 max-w-md leading-relaxed text-muted">
             할인코드, 배송, 반품, 환불 안내. 주문은 알리익스프레스에서 합니다.
           </p>
-          <ul className="mt-6 grid grid-cols-3 gap-2">
-            <li className="text-center">
-              <span className="mx-auto grid size-12 place-items-center rounded-full border border-line bg-surface text-primary">
-                <Tag aria-hidden size={18} />
-              </span>
-              <span className="mt-2 block text-sm font-semibold">할인코드</span>
-            </li>
-            <li className="text-center">
-              <span className="mx-auto grid size-12 place-items-center rounded-full border border-line bg-surface text-primary">
-                <Truck aria-hidden size={18} />
-              </span>
-              <span className="mt-2 block text-sm font-semibold">배송</span>
-            </li>
-            <li className="text-center">
-              <span className="mx-auto grid size-12 place-items-center rounded-full border border-line bg-surface text-primary">
-                <RefreshCw aria-hidden size={18} />
-              </span>
-              <span className="mt-2 block text-sm font-semibold">반품</span>
-            </li>
-          </ul>
         </div>
         <HeroProducts />
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row lg:col-span-2">

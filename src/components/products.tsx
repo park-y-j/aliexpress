@@ -1,6 +1,18 @@
 import { useState } from "react";
+import { Car, Headphones, Lamp, Shirt, Smartphone, Sparkles, Tent, UtensilsCrossed, type LucideIcon } from "lucide-react";
 import { catalog } from "@/lib/catalog";
 import type { ShelfItem } from "@/lib/content";
+
+const categoryIcons: Record<string, LucideIcon> = {
+  electronics: Headphones,
+  phone: Smartphone,
+  fashion: Shirt,
+  beauty: Sparkles,
+  home: Lamp,
+  kitchen: UtensilsCrossed,
+  car: Car,
+  camp: Tent,
+};
 
 function ordersLabel(raw: string) {
   return raw.replace(/(\d+)K\+/g, (_, digits: string) => {
@@ -19,21 +31,28 @@ export function HeroProducts() {
       <div className="grid grid-cols-4 gap-2">
         {catalog.map((item) => {
           const selected = item.slug === current.slug;
+          const Icon = categoryIcons[item.slug] ?? Headphones;
           return (
             <button
               key={item.slug}
               type="button"
               onClick={() => setSlug(item.slug)}
               aria-pressed={selected}
-              className={selected ? "rounded-2xl ring-2 ring-primary" : "rounded-2xl"}
+              className={
+                selected
+                  ? "flex flex-col items-center gap-1 rounded-2xl bg-primary-soft px-1 py-2 text-primary ring-2 ring-primary"
+                  : "flex flex-col items-center gap-1 rounded-2xl px-1 py-2"
+              }
             >
-              <img src={item.image} alt="" className="aspect-square w-full rounded-2xl object-cover" />
-              <span className="mt-1 block truncate text-center text-xs font-medium">{item.name}</span>
+              <span className="grid size-12 place-items-center rounded-2xl border border-line bg-bg">
+                <Icon aria-hidden size={22} />
+              </span>
+              <span className="block truncate text-center text-xs font-medium">{item.name}</span>
             </button>
           );
         })}
       </div>
-      <ul className="mt-3 grid grid-cols-3 gap-2">
+      <ul className="mt-3 grid grid-cols-2 gap-2">
         {current.items.map((item) => (
           <li key={item.id}>
             <a href={item.href} target="_blank" rel="sponsored noreferrer" className="block">
