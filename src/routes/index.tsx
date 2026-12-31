@@ -62,8 +62,8 @@ function Home() {
         </div>
         <HeroProducts />
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row lg:col-span-2">
-          <a
-            href="#products"
+          <Link
+            to="/products"
             className="inline-flex h-14 items-center gap-3 rounded-full bg-primary pr-6 pl-2 text-base font-semibold text-on-primary"
           >
             <span className="grid size-10 place-items-center rounded-full bg-primary-soft text-primary">
@@ -71,14 +71,14 @@ function Home() {
             </span>
             상품 보기
             <ArrowRight aria-hidden size={18} />
-          </a>
-          <a
-            href="#codes"
+          </Link>
+          <Link
+            to="/codes"
             className="inline-flex h-14 items-center gap-2 rounded-full border border-line bg-surface px-6 text-base font-semibold"
           >
             할인코드 보기
             <ArrowRight aria-hidden size={18} />
-          </a>
+          </Link>
         </div>
       </section>
 
@@ -103,14 +103,14 @@ function Home() {
         </h2>
         <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <li>
-            <a
-              href="#products"
+            <Link
+              to="/products"
               className="flex h-full flex-col rounded-card border border-line bg-surface p-5 hover:border-primary"
             >
               <span className="text-sm font-medium text-primary">상품</span>
               <span className="mt-2 text-xl font-semibold">상품카테고리</span>
               <span className="mt-2 text-sm leading-relaxed text-muted">분류를 누르면 그 분류의 상품 6개가 나옵니다.</span>
-            </a>
+            </Link>
           </li>
           {listedGuides.map((guide) => (
             <li key={guide.slug}>

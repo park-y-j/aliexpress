@@ -31,7 +31,10 @@ export function guideDocumentTitle(slug: string, fallback: string) {
 export function sitemapPaths() {
   const guides = ["shipping", "return", "refund", "jikgu"].map((slug) => `/guide/${slug}`);
   const reads = articles.map((article) => `/read/${article.slug}`);
-  return ["/", ...guides, ...reads];
+  const categories = ["electronics", "phone", "fashion", "beauty", "home", "kitchen", "car", "camp"].map(
+    (slug) => `/category/${slug}`,
+  );
+  return ["/", "/codes", "/products", "/discover", "/best", "/faq", ...categories, ...guides, ...reads];
 }
 
 export function jsonLdScript(data: unknown) {

@@ -646,7 +646,7 @@ export function articleFaqLd(article: Article) {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "홈", item: "https://xn--oy2bp6s.com/" },
-          { "@type": "ListItem", position: 2, name: "자주하는 질문", item: "https://xn--oy2bp6s.com/#faq" },
+          { "@type": "ListItem", position: 2, name: "자주하는 질문", item: "https://xn--oy2bp6s.com/faq" },
           { "@type": "ListItem", position: 3, name: article.title, item: url },
         ],
       },

@@ -41,7 +41,7 @@ function guideLd(guide: Guide, path: string) {
 export const Route = createFileRoute("/guide/$slug")({
   beforeLoad: ({ params }) => {
     if (params.slug === "discount") {
-      throw redirect({ to: "/", hash: "codes" });
+      throw redirect({ to: "/codes" });
     }
   },
   component: GuidePage,

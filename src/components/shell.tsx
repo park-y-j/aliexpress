@@ -4,11 +4,12 @@ import { Menu, Search, X } from "lucide-react";
 import { listedGuides } from "@/lib/content";
 
 const topLinks = [
-  { hash: "products", label: "상품카테고리" },
-  { hash: "discover", label: "오늘의 발견" },
-  { hash: "best", label: "베스트" },
-  { hash: "codes", label: "특가·쿠폰" },
-];
+  { to: "/products", label: "상품카테고리" },
+  { to: "/discover", label: "오늘의 발견" },
+  { to: "/best", label: "베스트" },
+  { to: "/codes", label: "특가·쿠폰" },
+  { to: "/faq", label: "자주하는 질문" },
+] as const;
 
 function ProductSearch() {
   const [query, setQuery] = useState("");
@@ -56,19 +57,18 @@ export function Header() {
             <img src="/ali-logo.png" alt="" className="size-9 rounded-xl" width={36} height={36} />
             <span className="text-lg font-bold tracking-tight text-primary sm:text-xl">AliExpress</span>
           </Link>
-          <a
-            href="#codes"
+          <Link
+            to="/codes"
             className="inline-flex h-9 shrink-0 items-center rounded-full bg-lid px-3 text-sm font-semibold text-on-primary"
           >
             할인쿠폰발급
-          </a>
+          </Link>
         </div>
         <nav className="hidden items-center gap-1 lg:flex" aria-label="상단">
           {topLinks.map((item) => (
             <Link
               key={item.label}
-              to="/"
-              hash={item.hash}
+              to={item.to}
               className="rounded-full px-3 py-2 text-sm text-ink hover:bg-primary-soft"
             >
               {item.label}
@@ -94,8 +94,7 @@ export function Header() {
           {topLinks.map((item) => (
             <Link
               key={item.label}
-              to="/"
-              hash={item.hash}
+              to={item.to}
               className="rounded-2xl px-3 py-3 text-base"
               onClick={() => setOpen(false)}
             >

@@ -10,7 +10,13 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BestRouteImport } from './routes/best'
+import { Route as CodesRouteImport } from './routes/codes'
+import { Route as DiscoverRouteImport } from './routes/discover'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as ProductsRouteImport } from './routes/products'
 import { Route as ReadRouteImport } from './routes/read'
+import { Route as CategorySlugRouteImport } from './routes/category.$slug'
 import { Route as GuideSlugRouteImport } from './routes/guide.$slug'
 import { Route as ReadIndexRouteImport } from './routes/read.index'
 import { Route as ReadSlugRouteImport } from './routes/read.$slug'
@@ -20,9 +26,39 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BestRoute = BestRouteImport.update({
+  id: '/best',
+  path: '/best',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CodesRoute = CodesRouteImport.update({
+  id: '/codes',
+  path: '/codes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverRoute = DiscoverRouteImport.update({
+  id: '/discover',
+  path: '/discover',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductsRoute = ProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReadRoute = ReadRouteImport.update({
   id: '/read',
   path: '/read',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CategorySlugRoute = CategorySlugRouteImport.update({
+  id: '/category/$slug',
+  path: '/category/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GuideSlugRoute = GuideSlugRouteImport.update({
@@ -43,13 +79,25 @@ const ReadSlugRoute = ReadSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/best': typeof BestRoute
+  '/codes': typeof CodesRoute
+  '/discover': typeof DiscoverRoute
+  '/faq': typeof FaqRoute
+  '/products': typeof ProductsRoute
   '/read': typeof ReadRouteWithChildren
+  '/category/$slug': typeof CategorySlugRoute
   '/guide/$slug': typeof GuideSlugRoute
   '/read/$slug': typeof ReadSlugRoute
   '/read/': typeof ReadIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/best': typeof BestRoute
+  '/codes': typeof CodesRoute
+  '/discover': typeof DiscoverRoute
+  '/faq': typeof FaqRoute
+  '/products': typeof ProductsRoute
+  '/category/$slug': typeof CategorySlugRoute
   '/guide/$slug': typeof GuideSlugRoute
   '/read/$slug': typeof ReadSlugRoute
   '/read': typeof ReadIndexRoute
@@ -57,22 +105,67 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/best': typeof BestRoute
+  '/codes': typeof CodesRoute
+  '/discover': typeof DiscoverRoute
+  '/faq': typeof FaqRoute
+  '/products': typeof ProductsRoute
   '/read': typeof ReadRouteWithChildren
+  '/category/$slug': typeof CategorySlugRoute
   '/guide/$slug': typeof GuideSlugRoute
   '/read/$slug': typeof ReadSlugRoute
   '/read/': typeof ReadIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/read' | '/guide/$slug' | '/read/$slug' | '/read/'
+  fullPaths:
+    | '/'
+    | '/best'
+    | '/codes'
+    | '/discover'
+    | '/faq'
+    | '/products'
+    | '/read'
+    | '/category/$slug'
+    | '/guide/$slug'
+    | '/read/$slug'
+    | '/read/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/guide/$slug' | '/read/$slug' | '/read'
-  id: '__root__' | '/' | '/read' | '/guide/$slug' | '/read/$slug' | '/read/'
+  to:
+    | '/'
+    | '/best'
+    | '/codes'
+    | '/discover'
+    | '/faq'
+    | '/products'
+    | '/category/$slug'
+    | '/guide/$slug'
+    | '/read/$slug'
+    | '/read'
+  id:
+    | '__root__'
+    | '/'
+    | '/best'
+    | '/codes'
+    | '/discover'
+    | '/faq'
+    | '/products'
+    | '/read'
+    | '/category/$slug'
+    | '/guide/$slug'
+    | '/read/$slug'
+    | '/read/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BestRoute: typeof BestRoute
+  CodesRoute: typeof CodesRoute
+  DiscoverRoute: typeof DiscoverRoute
+  FaqRoute: typeof FaqRoute
+  ProductsRoute: typeof ProductsRoute
   ReadRoute: typeof ReadRouteWithChildren
+  CategorySlugRoute: typeof CategorySlugRoute
   GuideSlugRoute: typeof GuideSlugRoute
 }
 
@@ -85,11 +178,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/best': {
+      id: '/best'
+      path: '/best'
+      fullPath: '/best'
+      preLoaderRoute: typeof BestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/codes': {
+      id: '/codes'
+      path: '/codes'
+      fullPath: '/codes'
+      preLoaderRoute: typeof CodesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover': {
+      id: '/discover'
+      path: '/discover'
+      fullPath: '/discover'
+      preLoaderRoute: typeof DiscoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/products': {
+      id: '/products'
+      path: '/products'
+      fullPath: '/products'
+      preLoaderRoute: typeof ProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/read': {
       id: '/read'
       path: '/read'
       fullPath: '/read'
       preLoaderRoute: typeof ReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/category/$slug': {
+      id: '/category/$slug'
+      path: '/category/$slug'
+      fullPath: '/category/$slug'
+      preLoaderRoute: typeof CategorySlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/guide/$slug': {
@@ -130,7 +265,13 @@ const ReadRouteWithChildren = ReadRoute._addFileChildren(ReadRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BestRoute: BestRoute,
+  CodesRoute: CodesRoute,
+  DiscoverRoute: DiscoverRoute,
+  FaqRoute: FaqRoute,
+  ProductsRoute: ProductsRoute,
   ReadRoute: ReadRouteWithChildren,
+  CategorySlugRoute: CategorySlugRoute,
   GuideSlugRoute: GuideSlugRoute,
 }
 export const routeTree = rootRouteImport
