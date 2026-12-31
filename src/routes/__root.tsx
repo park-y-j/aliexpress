@@ -18,6 +18,7 @@ export const Route = createRootRoute({
       },
       { name: "theme-color", content: "#e02a12" },
       { name: "robots", content: "index, follow" },
+      { name: "google-site-verification", content: "uZcX5Gs1XmT2lJiSkvFuaihlb7yBPHiyILNZwvn-5m8" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
