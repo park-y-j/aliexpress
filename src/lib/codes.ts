@@ -21,70 +21,68 @@ export type PayDeal = {
   endsAt: string;
 };
 
-/** 화면 미리보기용 예시. 실제 프로모션 코드가 아니다. */
-export const codesAreSample = true;
+/** 실제 프로모션. 예시 코드가 아니다. */
+export const codesAreSample = false;
+
+const EVENT = "복슬복슬 새해특가";
+const START = "2027-01-01T00:00:00+09:00";
+const END = "2027-01-07T23:59:59+09:00";
+
+const official = [
+  ["KRNY04", "50,000원 이상", "6,000원"],
+  ["KRNY09", "100,000원 이상", "11,500원"],
+  ["KRNY16", "200,000원 이상", "21,000원"],
+  ["KRNY23", "300,000원 이상", "31,000원"],
+  ["KRNY40", "500,000원 이상", "53,000원"],
+] as const;
+
+const community = [
+  ["KBTY", "커뮤니티 전용"],
+  ["GONS", "제휴 코드"],
+  ["KAKO", "카카오톡 채널"],
+] as const;
+
+const communityTiers = [
+  ["04", "$34 이상", "$4"],
+  ["09", "$78 이상", "$9"],
+  ["16", "$150 이상", "$16"],
+  ["40", "$375 이상", "$40"],
+] as const;
 
 export const promoCodes: PromoCode[] = [
-  {
-    id: "preview-04",
-    event: "연말 초이스데이",
-    code: "PREVIEW04",
-    min: "USD 34 이상",
-    off: "USD 4 즉시할인",
-    scope: "이 세일 전용",
-    startsAt: "2026-12-28T00:00:00+09:00",
-    endsAt: "2027-01-07T23:59:00+09:00",
-  },
-  {
-    id: "preview-09",
-    event: "연말 초이스데이",
-    code: "PREVIEW09",
-    min: "USD 78 이상",
-    off: "USD 9 즉시할인",
-    scope: "이 세일 전용",
-    startsAt: "2026-12-28T00:00:00+09:00",
-    endsAt: "2027-01-07T23:59:00+09:00",
-  },
-  {
-    id: "preview-16",
-    event: "연말 초이스데이",
-    code: "PREVIEW16",
-    min: "USD 150 이상",
-    off: "USD 16 즉시할인",
-    scope: "이 세일 전용",
-    startsAt: "2026-12-28T00:00:00+09:00",
-    endsAt: "2027-01-07T23:59:00+09:00",
-  },
-  {
-    id: "ended-02",
-    event: "지난 세일",
-    code: "ENDED02",
-    min: "USD 20 이상",
-    off: "USD 2 즉시할인",
-    scope: "기간 종료",
-    startsAt: "2026-12-01T00:00:00+09:00",
-    endsAt: "2026-12-15T23:59:00+09:00",
-  },
+  ...official.map(([code, min, off]) => ({
+    id: code.toLowerCase(),
+    event: EVENT,
+    code,
+    min,
+    off,
+    scope: "공식 코드",
+    startsAt: START,
+    endsAt: END,
+  })),
+  ...community.flatMap(([prefix, scope]) =>
+    communityTiers.map(([tier, min, off]) => ({
+      id: `${prefix}${tier}`.toLowerCase(),
+      event: EVENT,
+      code: `${prefix}${tier}`,
+      min,
+      off,
+      scope,
+      startsAt: START,
+      endsAt: END,
+    })),
+  ),
 ];
 
 export const payDeals: PayDeal[] = [
   {
     id: "naver",
     name: "네이버페이",
-    min: "10만원 이상",
+    min: "100,000원 이상",
     off: "7,000원",
-    scope: "해외직구 상품",
-    startsAt: "2026-12-28T00:00:00+09:00",
-    endsAt: "2027-01-07T23:59:00+09:00",
-  },
-  {
-    id: "toss",
-    name: "토스페이",
-    min: "USD 80 이상",
-    off: "USD 4",
-    scope: "결제 수단 할인",
-    startsAt: "2026-12-28T00:00:00+09:00",
-    endsAt: "2027-01-07T23:59:00+09:00",
+    scope: "해외직구. 포인트 또는 간편계좌만. 등록 카드는 제외. ID당 1회, 취소해도 사용한 것으로 처리",
+    startsAt: START,
+    endsAt: END,
   },
 ];
 
@@ -94,7 +92,7 @@ export const applySteps = [
   { title: "할인코드 입력", body: "결제창 칸에 붙여넣고 적용 금액을 확인합니다." },
 ];
 
-export const failNotes = ["최소 금액이 안 됨", "기간이 지남", "세일 상품만 됨", "배송 국가가 다름"];
+export const failNotes = ["최소 금액이 안 됨", "기간이 지남", "일부 상품은 적용 안 됨", "선착순으로 소진됨", "배송 국가가 다름"];
 
 const kst = new Intl.DateTimeFormat("ko-KR", {
   timeZone: "Asia/Seoul",

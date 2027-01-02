@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { AFFILIATE_LINK } from "@/lib/affiliate";
 import {
   applySteps,
   codesAreSample,
@@ -45,10 +46,10 @@ export function CodeBoard({ embedded = false }: { embedded?: boolean }) {
     <section id={embedded ? undefined : "codes"} className={embedded ? "mt-8" : "mx-auto max-w-6xl scroll-mt-32 px-4 py-10"}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold text-primary">할인코드 미리보기</p>
-          <h2 className="mt-1 text-3xl font-semibold">이번 세일 코드</h2>
+          <p className="text-sm font-semibold text-primary">복슬복슬 새해특가</p>
+          <h2 className="mt-1 text-3xl font-semibold">할인코드</h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-            코드, 최소 금액, 할인액, 기간, 어디에 쓰는지 한 줄로 보여 줍니다. 확인일 2026-12-30. 카드 할인과 할인코드는 다른 칸입니다. 적용됐는지는 결제 화면에서 다시 확인하세요.
+            확인일 2027-01-02. 기간은 한국시간 1월 1일 0시부터 1월 7일 23시 59분까지입니다. 공식 코드는 원화, 커뮤니티 코드는 달러입니다. 결제 할인은 코드가 아니라 아래 칸에 따로 있습니다.
           </p>
         </div>
         <div className="flex gap-2" role="tablist" aria-label="코드 상태">
@@ -91,10 +92,18 @@ export function CodeBoard({ embedded = false }: { embedded?: boolean }) {
                     {item.event} · {formatRange(item.startsAt, item.endsAt)}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex h-12 min-w-36 items-center justify-center rounded-2xl bg-primary-soft px-4 font-semibold tracking-wide text-primary">
                     {item.code}
                   </span>
+                  <a
+                    href={AFFILIATE_LINK}
+                    target="_blank"
+                    rel="sponsored noreferrer"
+                    className="inline-flex h-12 items-center rounded-full border border-line px-4 text-sm font-semibold"
+                  >
+                    알리에서 쓰기
+                  </a>
                   <button
                     type="button"
                     className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary"
@@ -114,25 +123,25 @@ export function CodeBoard({ embedded = false }: { embedded?: boolean }) {
       </p>
 
       <h3 className="mt-10 text-xl font-semibold">결제 할인</h3>
-      <p className="mt-1 text-sm text-muted">이건 코드가 아닙니다. 결제 수단을 고를 때, 조건이 맞으면 금액이 줄어듭니다.</p>
+      <p className="mt-1 text-sm text-muted">코드가 없습니다. 결제 수단이 조건에 맞을 때만 금액이 줄어듭니다.</p>
       <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-        {payDeals.map((deal) => {
-          const status = statusOf(deal.startsAt, deal.endsAt);
-          return (
+        {payDeals
+          .map((deal) => ({ ...deal, status: statusOf(deal.startsAt, deal.endsAt) }))
+          .filter((deal) => deal.status !== "expired")
+          .map((deal) => (
             <li key={deal.id} className="rounded-card border border-line bg-surface p-4">
               <div className="flex items-center justify-between gap-3">
                 <p className="font-semibold">{deal.name}</p>
-                <StatusBadge status={status} />
+                <StatusBadge status={deal.status} />
               </div>
               <p className="mt-2 text-lg font-semibold">
                 {deal.min} · {deal.off}
               </p>
-              <p className="mt-1 text-sm text-muted">
+              <p className="mt-1 text-sm leading-relaxed text-muted">
                 {deal.scope} · {formatRange(deal.startsAt, deal.endsAt)}
               </p>
             </li>
-          );
-        })}
+          ))}
       </ul>
 
       <h3 className="mt-10 text-xl font-semibold">적용 방법</h3>
