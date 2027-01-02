@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shell } from "@/components/shell";
+import { affiliateHref } from "@/lib/affiliate";
 import { catalog } from "@/lib/catalog";
 import { categoryCopy } from "@/lib/category-copy";
 import { canonical, jsonLdScript, SITE_ORIGIN } from "@/lib/seo";
@@ -72,7 +73,7 @@ function CategoryPage() {
         <ul className="mt-8 grid grid-cols-2 gap-3">
           {category.items.map((item) => (
             <li key={item.id} className="overflow-hidden rounded-card border border-line bg-surface">
-              <a href={item.href} target="_blank" rel="sponsored noreferrer" className="block">
+              <a href={affiliateHref(item.href)} target="_blank" rel="sponsored noreferrer" className="block">
                 <img src={item.image} alt="" width={640} height={640} loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
                 <div className="p-3">
                   <p className="line-clamp-2 text-sm font-semibold">{item.name}</p>

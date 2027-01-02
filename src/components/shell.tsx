@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Menu, Search, X } from "lucide-react";
+import { affiliateHref } from "@/lib/affiliate";
 import { listedGuides } from "@/lib/content";
 
 const topLinks = [
@@ -18,7 +19,7 @@ function ProductSearch() {
     event.preventDefault();
     const text = query.trim();
     if (!text) return;
-    const url = `https://ko.aliexpress.com/w/wholesale-${encodeURIComponent(text)}.html`;
+    const url = affiliateHref(`https://ko.aliexpress.com/w/wholesale-${encodeURIComponent(text)}.html`);
     window.open(url, "_blank", "noopener,noreferrer");
   }
 

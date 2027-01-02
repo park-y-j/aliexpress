@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Car, Headphones, Lamp, Shirt, Smartphone, Sparkles, Tent, UtensilsCrossed, type LucideIcon } from "lucide-react";
 import { catalog } from "@/lib/catalog";
+import { affiliateHref } from "@/lib/affiliate";
 import type { ShelfItem } from "@/lib/content";
 
 const categoryIcons: Record<string, LucideIcon> = {
@@ -55,7 +56,7 @@ export function HeroProducts() {
       <ul className="mt-3 grid grid-cols-2 gap-2">
         {current.items.map((item) => (
           <li key={item.id}>
-            <a href={item.href} target="_blank" rel="sponsored noreferrer" className="block">
+            <a href={affiliateHref(item.href)} target="_blank" rel="sponsored noreferrer" className="block">
               <img src={item.image} alt="" width={640} height={640} decoding="async" className="aspect-square w-full rounded-xl object-cover" />
               <p className="mt-1 line-clamp-2 text-xs font-medium">{item.name}</p>
               <p className="text-xs font-semibold text-primary">{item.price}</p>
@@ -90,7 +91,7 @@ export function ProductShelf({
       <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {items.map((item) => (
           <li key={item.id} className="overflow-hidden rounded-card border border-line bg-surface">
-            <a href={item.href} target="_blank" rel="sponsored noreferrer" className="block">
+            <a href={affiliateHref(item.href)} target="_blank" rel="sponsored noreferrer" className="block">
               <img src={item.image} alt="" width={640} height={640} loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
               <div className="p-3">
                 <p className="line-clamp-2 text-sm font-semibold">{item.name}</p>
@@ -117,7 +118,7 @@ export function ProductBoard({ heading }: { heading: string }) {
       <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {items.map((item) => (
           <li key={item.id} className="rounded-card border border-line bg-surface p-3">
-            <a href={item.href} target="_blank" rel="sponsored noreferrer" className="block">
+            <a href={affiliateHref(item.href)} target="_blank" rel="sponsored noreferrer" className="block">
               <img src={item.image} alt="" width={640} height={640} loading="lazy" decoding="async" className="aspect-square w-full rounded-xl object-cover" />
               <p className="mt-2 text-xs text-muted">{item.category}</p>
               <p className="text-sm font-semibold">{item.name}</p>
