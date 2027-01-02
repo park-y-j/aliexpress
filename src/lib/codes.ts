@@ -30,11 +30,11 @@ const START = "2027-01-01T00:00:00+09:00";
 const END = "2027-01-07T23:59:59+09:00";
 
 const official = [
-  ["KRNY04", "50,000원 이상", "6,000원", "$34 이상", "$4"],
-  ["KRNY09", "100,000원 이상", "11,500원", "$78 이상", "$9"],
-  ["KRNY16", "200,000원 이상", "21,000원", "$150 이상", "$16"],
-  ["KRNY23", "300,000원 이상", "31,000원", "$220 이상", "$23"],
-  ["KRNY40", "500,000원 이상", "53,000원", "$375 이상", "$40"],
+  ["KRNY04", 50000, 6000, 34, 4],
+  ["KRNY09", 100000, 11500, 78, 9],
+  ["KRNY16", 200000, 21000, 150, 16],
+  ["KRNY23", 300000, 31000, 220, 23],
+  ["KRNY40", 500000, 53000, 375, 40],
 ] as const;
 
 const community = [
@@ -43,20 +43,24 @@ const community = [
 ] as const;
 
 const communityTiers = [
-  ["04", "$34 이상", "$4"],
-  ["09", "$78 이상", "$9"],
-  ["16", "$150 이상", "$16"],
-  ["40", "$375 이상", "$40"],
+  ["04", 34, 4],
+  ["09", 78, 9],
+  ["16", 150, 16],
+  ["40", 375, 40],
 ] as const;
 
+function wonText(value: number) {
+  return `${value.toLocaleString("ko-KR")}원`;
+}
+
 export const promoCodes: PromoCode[] = [
-  ...official.map(([code, min, off, usdMin, usdOff]) => ({
+  ...official.map(([code, wonMin, wonOff, usdMin, usdOff]) => ({
     id: code.toLowerCase(),
     event: EVENT,
     code,
-    min,
-    off,
-    alt: `달러 결제 ${usdMin} 구매 시 ${usdOff}`,
+    min: `${wonText(wonMin)} 이상`,
+    off: wonText(wonOff),
+    alt: `달러 결제 $${usdMin} 이상 구매 시 $${usdOff}`,
     scope: "공식 코드",
     startsAt: START,
     endsAt: END,
@@ -66,14 +70,59 @@ export const promoCodes: PromoCode[] = [
       id: `${prefix}${tier}`.toLowerCase(),
       event: EVENT,
       code: `${prefix}${tier}`,
-      min,
-      off,
+      min: `$${min} 이상`,
+      off: `$${off}`,
       scope,
       startsAt: START,
       endsAt: END,
     })),
   ),
 ];
+
+export type DealStep = { code: string; scope: string; min: number; off: number };
+
+export const wonSteps: DealStep[] = official.map(([code, min, off]) => ({
+  code,
+  scope: "공식 코드",
+  min,
+  off,
+}));
+
+export const usdSteps: DealStep[] = [
+  ...official.map(([code, , , min, off]) => ({ code, scope: "공식 코드", min, off })),
+  ...community.flatMap(([prefix, scope]) => communityTiers.map(([tier, min, off]) => ({ code: `${prefix}${tier}`, scope, min, off }))),
+];
+
+export const wonPresets = [50000, 100000, 200000, 300000, 500000];
+export const usdPresets = [34, 78, 150, 220, 375];
+
+export function quoteDeal(amount: number, currency: "krw" | "usd") {
+  const steps = currency === "krw" ? wonSteps : usdSteps;
+  const unit = currency === "krw" ? wonText : (value: number) => `$${value}`;
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return { ready: false as const, text: "구매 금액을 입력하세요." };
+  }
+  const matched = steps.filter((step) => amount >= step.min);
+  if (matched.length === 0) {
+    const first = [...steps].sort((a, b) => a.min - b.min)[0];
+    return {
+      ready: false as const,
+      text: `${unit(amount)}은 아직 조건이 안 됩니다. ${unit(first.min)}부터 ${first.code}로 ${unit(first.off)} 할인입니다.`,
+    };
+  }
+  const bestOff = Math.max(...matched.map((step) => step.off));
+  const best = matched.filter((step) => step.off === bestOff);
+  const preferred = best.find((step) => step.code.startsWith("KRNY")) ?? best[0];
+  const next = [...steps].filter((step) => step.min > amount).sort((a, b) => a.min - b.min)[0];
+  const names = [...new Set(best.map((step) => step.code))].join(", ");
+  const pay = amount - bestOff;
+  const more = next ? ` ${unit(next.min - amount)}을 더 사면 ${unit(next.off)}까지 커집니다.` : "";
+  return {
+    ready: true as const,
+    code: preferred.code,
+    text: `${unit(amount)}이면 ${unit(bestOff)} 할인. 코드는 ${names}. 코드 적용 후 ${unit(pay)}.${more}`,
+  };
+}
 
 export const payDeals: PayDeal[] = [
   {

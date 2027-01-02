@@ -8,8 +8,11 @@ import {
   formatRange,
   payDeals,
   promoCodes,
+  quoteDeal,
   statusLabel,
   statusOf,
+  usdPresets,
+  wonPresets,
   type CodeStatus,
 } from "@/lib/codes";
 
@@ -72,52 +75,53 @@ export function CodeBoard({ embedded = false }: { embedded?: boolean }) {
       ) : null}
 
       {rows.length === 0 ? (
-        <p className="mt-4 rounded-card border border-line bg-surface px-5 py-8 text-muted">
-          이 탭에는 코드가 없습니다.
-        </p>
+        <p className="mt-4 rounded-card border border-line bg-surface px-5 py-8 text-muted">이 탭에는 코드가 없습니다.</p>
       ) : (
-        <ul className="mt-4 space-y-3">
-          {rows.map((item) => (
-            <li key={item.id} className="rounded-card border border-line bg-surface p-4 sm:p-5">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <StatusBadge status={item.status} />
-                    <span className="text-xs text-muted">{item.scope}</span>
+        <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <ul className="space-y-3">
+            {rows.map((item) => (
+              <li key={item.id} className="rounded-card border border-line bg-surface p-4 sm:p-5">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusBadge status={item.status} />
+                      <span className="text-xs text-muted">{item.scope}</span>
+                    </div>
+                    <p className="mt-2 text-lg font-semibold">
+                      {item.alt ? `원화 ${item.min} 구매 시 ${item.off}` : `${item.min} 구매 시 ${item.off}`}
+                    </p>
+                    {item.alt ? <p className="mt-1 text-sm font-medium">{item.alt}</p> : null}
+                    <p className="mt-1 text-sm text-muted">
+                      {item.event} · {formatRange(item.startsAt, item.endsAt)}
+                    </p>
                   </div>
-                  <p className="mt-2 text-lg font-semibold">
-                    {item.alt ? `원화 ${item.min} 구매 시 ${item.off}` : `${item.min} 구매 시 ${item.off}`}
-                  </p>
-                  {item.alt ? <p className="mt-1 text-sm font-medium">{item.alt}</p> : null}
-                  <p className="mt-1 text-sm text-muted">
-                    {item.event} · {formatRange(item.startsAt, item.endsAt)}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex h-12 min-w-36 items-center justify-center rounded-2xl bg-primary-soft px-4 font-semibold tracking-wide text-primary">
+                      {item.code}
+                    </span>
+                    <a
+                      href={AFFILIATE_LINK}
+                      target="_blank"
+                      rel="sponsored noreferrer"
+                      className="inline-flex h-12 items-center rounded-full border border-line px-4 text-sm font-semibold"
+                    >
+                      알리에서 쓰기
+                    </a>
+                    <button
+                      type="button"
+                      className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary"
+                      onClick={() => copyCode(item.id, item.code)}
+                    >
+                      {copied === item.id ? <Check aria-hidden size={16} /> : <Copy aria-hidden size={16} />}
+                      {copied === item.id ? "복사됨" : "복사"}
+                    </button>
+                  </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex h-12 min-w-36 items-center justify-center rounded-2xl bg-primary-soft px-4 font-semibold tracking-wide text-primary">
-                    {item.code}
-                  </span>
-                  <a
-                    href={AFFILIATE_LINK}
-                    target="_blank"
-                    rel="sponsored noreferrer"
-                    className="inline-flex h-12 items-center rounded-full border border-line px-4 text-sm font-semibold"
-                  >
-                    알리에서 쓰기
-                  </a>
-                  <button
-                    type="button"
-                    className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary"
-                    onClick={() => copyCode(item.id, item.code)}
-                  >
-                    {copied === item.id ? <Check aria-hidden size={16} /> : <Copy aria-hidden size={16} />}
-                    {copied === item.id ? "복사됨" : "복사"}
-                  </button>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
+              </li>
+            ))}
+          </ul>
+          <DealCalculator copied={copied} onCopy={copyCode} />
+        </div>
       )}
       <p className="sr-only" aria-live="polite">
         {copied ? "코드를 복사했습니다." : ""}
@@ -166,6 +170,86 @@ export function CodeBoard({ embedded = false }: { embedded?: boolean }) {
         제휴 활동으로 수수료를 받을 수 있습니다. 가격과 코드 적용 여부는 알리익스프레스 결제 화면이 기준입니다.
       </p>
     </section>
+  );
+}
+
+function DealCalculator({ copied, onCopy }: { copied: string | null; onCopy: (id: string, code: string) => void }) {
+  const [currency, setCurrency] = useState<"krw" | "usd">("krw");
+  const [amount, setAmount] = useState("100000");
+  const presets = currency === "krw" ? wonPresets : usdPresets;
+  const quote = quoteDeal(Number(amount.replace(/,/g, "")), currency);
+  const payNote = currency === "krw" && Number(amount.replace(/,/g, "")) >= 100000;
+
+  return (
+    <aside className="order-first rounded-card border border-line bg-surface p-4 lg:sticky lg:top-28 lg:order-none">
+      <h3 className="text-lg font-semibold">10만 원이면 얼마 할인?</h3>
+      <p className="mt-1 text-sm text-muted">금액에 맞는 코드 하나만 고릅니다. 한 주문에 코드는 하나뿐입니다.</p>
+      <div className="mt-3 flex gap-2" role="group" aria-label="통화">
+        {(
+          [
+            ["krw", "원"],
+            ["usd", "달러"],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={currency === value}
+            onClick={() => {
+              setCurrency(value);
+              setAmount(value === "krw" ? "100000" : "78");
+            }}
+            className={
+              currency === value
+                ? "h-10 rounded-full bg-primary px-4 text-sm font-medium text-on-primary"
+                : "h-10 rounded-full border border-line px-4 text-sm"
+            }
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <label className="mt-3 block text-sm font-medium" htmlFor="deal-amount">
+        구매 금액
+      </label>
+      <input
+        id="deal-amount"
+        inputMode="decimal"
+        value={amount}
+        onChange={(event) => setAmount(event.target.value)}
+        className="mt-1 h-12 w-full rounded-2xl border border-line bg-bg px-4 text-lg font-semibold"
+      />
+      <div className="mt-2 flex flex-wrap gap-2">
+        {presets.map((preset) => (
+          <button
+            key={preset}
+            type="button"
+            onClick={() => setAmount(String(preset))}
+            className="h-9 rounded-full border border-line px-3 text-sm"
+          >
+            {currency === "krw" ? `${preset / 10000}만` : `$${preset}`}
+          </button>
+        ))}
+      </div>
+      <p className="mt-3 text-sm font-semibold leading-relaxed" aria-live="polite">
+        {quote.text}
+      </p>
+      {quote.ready ? (
+        <button
+          type="button"
+          className="mt-3 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary"
+          onClick={() => onCopy(`calc-${quote.code}`, quote.code)}
+        >
+          {copied === `calc-${quote.code}` ? <Check aria-hidden size={16} /> : <Copy aria-hidden size={16} />}
+          {copied === `calc-${quote.code}` ? "복사됨" : `${quote.code} 복사`}
+        </button>
+      ) : null}
+      {payNote ? (
+        <p className="mt-3 text-xs leading-relaxed text-muted">
+          네이버페이는 코드가 아닙니다. 조건이 맞으면 10만 원 이상에서 7,000원이 더 줄어들 수 있습니다. 겹치는지는 결제 화면에서 확인하세요.
+        </p>
+      ) : null}
+    </aside>
   );
 }
 
