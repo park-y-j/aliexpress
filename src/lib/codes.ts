@@ -6,6 +6,7 @@ export type PromoCode = {
   code: string;
   min: string;
   off: string;
+  alt?: string;
   scope: string;
   startsAt: string;
   endsAt: string;
@@ -29,17 +30,16 @@ const START = "2027-01-01T00:00:00+09:00";
 const END = "2027-01-07T23:59:59+09:00";
 
 const official = [
-  ["KRNY04", "50,000원 이상", "6,000원"],
-  ["KRNY09", "100,000원 이상", "11,500원"],
-  ["KRNY16", "200,000원 이상", "21,000원"],
-  ["KRNY23", "300,000원 이상", "31,000원"],
-  ["KRNY40", "500,000원 이상", "53,000원"],
+  ["KRNY04", "50,000원 이상", "6,000원", "$34 이상", "$4"],
+  ["KRNY09", "100,000원 이상", "11,500원", "$78 이상", "$9"],
+  ["KRNY16", "200,000원 이상", "21,000원", "$150 이상", "$16"],
+  ["KRNY23", "300,000원 이상", "31,000원", "$220 이상", "$23"],
+  ["KRNY40", "500,000원 이상", "53,000원", "$375 이상", "$40"],
 ] as const;
 
 const community = [
   ["KBTY", "커뮤니티 전용"],
   ["GONS", "제휴 코드"],
-  ["KAKO", "카카오톡 채널"],
 ] as const;
 
 const communityTiers = [
@@ -50,12 +50,13 @@ const communityTiers = [
 ] as const;
 
 export const promoCodes: PromoCode[] = [
-  ...official.map(([code, min, off]) => ({
+  ...official.map(([code, min, off, usdMin, usdOff]) => ({
     id: code.toLowerCase(),
     event: EVENT,
     code,
     min,
     off,
+    alt: `달러 결제 ${usdMin} 구매 시 ${usdOff}`,
     scope: "공식 코드",
     startsAt: START,
     endsAt: END,

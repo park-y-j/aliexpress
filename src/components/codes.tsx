@@ -49,7 +49,7 @@ export function CodeBoard({ embedded = false }: { embedded?: boolean }) {
           <p className="text-sm font-semibold text-primary">복슬복슬 새해특가</p>
           <h2 className="mt-1 text-3xl font-semibold">할인코드</h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-            확인일 2027-01-02. 기간은 한국시간 1월 1일 0시부터 1월 7일 23시 59분까지입니다. 공식 코드는 원화, 커뮤니티 코드는 달러입니다. 결제 할인은 코드가 아니라 아래 칸에 따로 있습니다.
+            확인일 2027-01-02. 기간은 한국시간 1월 1일 0시부터 1월 7일 23시 59분까지입니다. 공식 코드는 원화와 달러를 같이 적었습니다. 결제 화면 통화에 맞는 줄을 보세요. 커뮤니티·제휴 코드는 달러만 확인됐습니다. 결제 할인은 아래 칸에 따로 있습니다.
           </p>
         </div>
         <div className="flex gap-2" role="tablist" aria-label="코드 상태">
@@ -86,8 +86,9 @@ export function CodeBoard({ embedded = false }: { embedded?: boolean }) {
                     <span className="text-xs text-muted">{item.scope}</span>
                   </div>
                   <p className="mt-2 text-lg font-semibold">
-                    {item.min} 구매 시 {item.off}
+                    {item.alt ? `원화 ${item.min} 구매 시 ${item.off}` : `${item.min} 구매 시 ${item.off}`}
                   </p>
+                  {item.alt ? <p className="mt-1 text-sm font-medium">{item.alt}</p> : null}
                   <p className="mt-1 text-sm text-muted">
                     {item.event} · {formatRange(item.startsAt, item.endsAt)}
                   </p>
